@@ -42,7 +42,7 @@ Billing must be turned on anyway, and step 2 adds a $5 budget alert.
 |---|---|
 | SHEET_ID | the long id in the Sheet's link, between `/d/` and `/edit` |
 | NANIT_SINCE | the first day of data to keep, e.g. the birth date, as YYYY-MM-DD |
-| Code | the file `nanit-export.tar.gz` (Claude makes it from the private repo `Gorak8/nanit-export`) |
+| Code | `https://github.com/Gorak8/nanit-export` (public) |
 | PROJECT_ID | you get this in step 1 |
 
 ## Before you start (about 30–40 minutes)
@@ -88,21 +88,20 @@ Expected result: Billing shows the project linked to a billing account.
 
 Expected result: `Updated property [core/project].` The prompt now shows the project id in yellow.
 
-## Step 4: Upload the code
+## Step 4: Download the code
 
-The code is in a private GitHub repository, so Cloud Shell gets it as an uploaded file instead.
+Paste this into Cloud Shell:
 
-1. Have the file **`nanit-export.tar.gz`** on your computer. Claude provides it.
-2. In the Cloud Shell window, click the **⋮ (More)** menu on the terminal's toolbar, then **Upload**,
-   then choose `nanit-export.tar.gz`. It lands in your Cloud Shell home folder.
-3. Paste this:
-
-   ```
-   mkdir -p ~/nanit-export && tar -xzf ~/nanit-export.tar.gz -C ~/nanit-export && cd ~/nanit-export && ls nanit_cloud
-   ```
+```
+git clone https://github.com/Gorak8/nanit-export.git ~/nanit-export && cd ~/nanit-export && ls nanit_cloud
+```
 
 Expected result: a list that includes `main.py`, `setup.sh`, `relogin.sh` and `Dockerfile`.
-(Running it again with a newer file replaces the old code.)
+(If `~/nanit-export` already exists from an earlier try, run `cd ~/nanit-export && git pull` instead.)
+
+If the download fails, upload the code instead. Get `nanit-export.tar.gz` from Claude, click the
+terminal's **⋮ (More)** menu, then **Upload**, choose the file, and paste:
+`mkdir -p ~/nanit-export && tar -xzf ~/nanit-export.tar.gz -C ~/nanit-export && cd ~/nanit-export && ls nanit_cloud`
 
 ## Step 5: Run the setup
 
@@ -216,8 +215,8 @@ cd ~/nanit-export && SHEET_ID=PASTE_SHEET_ID NANIT_SINCE=YYYY-MM-DD bash nanit_c
 
 The script prints the new link, and the old link stops working.
 
-**Update the program** (when Claude has made changes): get a new `nanit-export.tar.gz` from Claude,
-redo step 4, then run the same setup command as in step 5.
+**Update the program** (when Claude has made changes): run `cd ~/nanit-export && git pull`, then run the
+same setup command as in step 5.
 
 **See what it did:**
 
