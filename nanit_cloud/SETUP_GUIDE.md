@@ -42,7 +42,7 @@ Billing must be turned on anyway, and step 2 adds a $5 budget alert.
 |---|---|
 | SHEET_ID | the long id in the Sheet's link, between `/d/` and `/edit` |
 | NANIT_SINCE | the first day of data to keep, e.g. the birth date, as YYYY-MM-DD |
-| Code | `https://github.com/Gorak8/BirdAway`, branch `claude/amazing-fermi-rm42bv` |
+| Code | the file `nanit-export.tar.gz` (Claude makes it from the private repo `Gorak8/nanit-export`) |
 | PROJECT_ID | you get this in step 1 |
 
 ## Before you start (about 30–40 minutes)
@@ -88,16 +88,21 @@ Expected result: Billing shows the project linked to a billing account.
 
 Expected result: `Updated property [core/project].` The prompt now shows the project id in yellow.
 
-## Step 4: Download the code
+## Step 4: Upload the code
 
-Paste this into Cloud Shell:
+The code is in a private GitHub repository, so Cloud Shell gets it as an uploaded file instead.
 
-```
-git clone -b claude/amazing-fermi-rm42bv https://github.com/Gorak8/BirdAway.git birdaway && cd birdaway && ls nanit_cloud
-```
+1. Have the file **`nanit-export.tar.gz`** on your computer. Claude provides it.
+2. In the Cloud Shell window, click the **⋮ (More)** menu on the terminal's toolbar, then **Upload**,
+   then choose `nanit-export.tar.gz`. It lands in your Cloud Shell home folder.
+3. Paste this:
+
+   ```
+   mkdir -p ~/nanit-export && tar -xzf ~/nanit-export.tar.gz -C ~/nanit-export && cd ~/nanit-export && ls nanit_cloud
+   ```
 
 Expected result: a list that includes `main.py`, `setup.sh`, `relogin.sh` and `Dockerfile`.
-(If `birdaway` already exists from an earlier try, run `cd ~/birdaway && git pull` instead.)
+(Running it again with a newer file replaces the old code.)
 
 ## Step 5: Run the setup
 
@@ -191,28 +196,28 @@ gcloud scheduler jobs run nanit-refresh --location us-east1
 expired"**. Then:
 
 1. Open Cloud Shell from https://console.cloud.google.com (project `nanit-sheet`).
-2. Run: `cd ~/birdaway && bash nanit_cloud/relogin.sh`
+2. Run: `cd ~/nanit-export && bash nanit_cloud/relogin.sh`
 3. Type the Nanit email, password and code. Then open the refresh link to check.
 
-If `~/birdaway` is gone (Cloud Shell clears its files after about 4 months of not being opened), redo step 4 first.
+If `~/nanit-export` is gone (Cloud Shell clears its files after about 4 months of not being opened), redo step 4 first.
 
 **Change how often it refreshes,** e.g. every 15 minutes, 24 hours a day:
 
 ```
-cd ~/birdaway && SCHEDULE="*/15 * * * *" SHEET_ID=PASTE_SHEET_ID NANIT_SINCE=YYYY-MM-DD bash nanit_cloud/setup.sh
+cd ~/nanit-export && SCHEDULE="*/15 * * * *" SHEET_ID=PASTE_SHEET_ID NANIT_SINCE=YYYY-MM-DD bash nanit_cloud/setup.sh
 ```
 
 **Get a new refresh link** (if the old one was shared too widely):
 
 ```
 python3 -c 'import secrets; print(secrets.token_urlsafe(24), end="")' | gcloud secrets versions add nanit-refresh-key --data-file=-
-cd ~/birdaway && SHEET_ID=PASTE_SHEET_ID NANIT_SINCE=YYYY-MM-DD bash nanit_cloud/setup.sh
+cd ~/nanit-export && SHEET_ID=PASTE_SHEET_ID NANIT_SINCE=YYYY-MM-DD bash nanit_cloud/setup.sh
 ```
 
 The script prints the new link, and the old link stops working.
 
-**Update the program** (when Claude has made changes): run `cd ~/birdaway && git pull`, then run the
-same setup command as in step 5.
+**Update the program** (when Claude has made changes): get a new `nanit-export.tar.gz` from Claude,
+redo step 4, then run the same setup command as in step 5.
 
 **See what it did:**
 
